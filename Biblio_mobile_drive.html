@@ -2213,7 +2213,7 @@
             <button id="driveConnectBtn" onclick="connectToDrive()" style="padding:0.35rem 0.8rem; background:#4285f4; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.78rem;">
                 ☁️ Connecter
             </button>
-            <button id="driveLoadBtn" onclick="loadAllFromDrive()" disabled style="padding:0.35rem 0.8rem; background:#34a853; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.78rem;">
+            <button id="driveLoadBtn" onclick="loadAllFromDrive()" disabled style="padding:0.35rem 0.8rem; background:#e67e22; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.78rem;">
                 ⬇️ Charger
             </button>
             <button id="driveSaveBtn" onclick="saveAllToDrive()" disabled style="padding:0.35rem 0.8rem; background:#fbbc04; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.78rem;">
@@ -2229,7 +2229,7 @@
             <button id="mobileDriveConnectBtn" onclick="connectToDrive()" style="background:#7f8c8d;">
                 Connecter
             </button>
-            <button id="mobileDriveLoadBtn" onclick="loadAllFromDrive()" disabled style="background:#7f8c8d;opacity:0.5;">
+            <button id="mobileDriveLoadBtn" onclick="loadAllFromDrive()" disabled style="background:#e67e22;opacity:0.5;">
                 Charger
             </button>
             <button id="mobileDriveSaveBtn" onclick="saveAllToDrive()" disabled style="background:#7f8c8d;opacity:0.5;">
@@ -2281,7 +2281,7 @@
             <button id="burgerDriveConnectBtn" onclick="connectToDrive(); closeBurgerMenu();" style="background:#7f8c8d;color:white;border:none;border-radius:8px;padding:0.75rem 1rem;font-size:0.92rem;font-weight:600;cursor:pointer;text-align:left;">
                 Connecter
             </button>
-            <button id="burgerDriveLoadBtn" onclick="loadAllFromDrive(); closeBurgerMenu();" disabled style="background:#7f8c8d;color:white;border:none;border-radius:8px;padding:0.75rem 1rem;font-size:0.92rem;font-weight:600;cursor:pointer;text-align:left;opacity:0.5;">
+            <button id="burgerDriveLoadBtn" onclick="loadAllFromDrive(); closeBurgerMenu();" disabled style="background:#e67e22;color:white;border:none;border-radius:8px;padding:0.75rem 1rem;font-size:0.92rem;font-weight:600;cursor:pointer;text-align:left;opacity:0.5;">
                 Charger
             </button>
             <button id="burgerDriveSaveBtn" onclick="saveAllToDrive(); closeBurgerMenu();" disabled style="background:#7f8c8d;color:white;border:none;border-radius:8px;padding:0.75rem 1rem;font-size:0.92rem;font-weight:600;cursor:pointer;text-align:left;opacity:0.5;">
@@ -5203,6 +5203,22 @@ function connectToDrive() {
     tokenClient.requestAccessToken({ prompt: 'select_account' });
 }
 
+// État du bouton « Charger » : orange tant que les fichiers ne sont pas chargés, vert ensuite
+function setDriveLoadedState(loaded) {
+    const orange = '#e67e22', green = '#34a853';
+    const desktop = document.getElementById('driveLoadBtn');
+    if (desktop) {
+        desktop.style.background = loaded ? green : orange;
+        desktop.textContent = loaded ? '✓ Chargé' : '⬇️ Charger';
+    }
+    ['burgerDriveLoadBtn', 'mobileDriveLoadBtn'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.style.background = loaded ? green : orange;
+        btn.textContent = loaded ? 'Chargé' : 'Charger';
+    });
+}
+
 function updateDriveButtons(connected) {
     const connectBtn = document.getElementById('driveConnectBtn');
     const loadBtn = document.getElementById('driveLoadBtn');
@@ -5233,6 +5249,9 @@ function updateDriveButtons(connected) {
         }
     });
     
+    // Charger reste orange jusqu'au chargement effectif des fichiers
+    setDriveLoadedState(false);
+
     if (loadBtn) loadBtn.disabled = !connected;
     if (saveBtn) saveBtn.disabled = !connected;
     if (mobileLoadBtn) mobileLoadBtn.disabled = !connected;
@@ -5385,13 +5404,7 @@ async function loadAllFromDrive() {
         
         if (ouvragesContent || auteursContent || lecteursContent) {
             console.log('✓ Données chargées depuis Drive avec succès');
-            ['burgerDriveLoadBtn', 'mobileDriveLoadBtn'].forEach(id => {
-                const btn = document.getElementById(id);
-                if (btn) {
-                    btn.textContent = 'Chargé';
-                    btn.style.background = '#34a853';
-                }
-            });
+            setDriveLoadedState(true);
             alert('✓ Fichiers chargés depuis Drive avec succès !');
         } else {
             alert('⚠️ Aucun fichier trouvé sur Drive');

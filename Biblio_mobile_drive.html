@@ -1819,6 +1819,31 @@
         .burger-menu details.drive-section[open] > summary.drive-section-label::after {
             transform: rotate(180deg);
         }
+        /* Liste « Agencement » : calée tout en bas du menu burger */
+        .burger-menu .layout-section {
+            margin-top: auto;
+        }
+        .burger-menu .layout-section select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.7rem 0.8rem;
+            min-height: 44px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #2c3e50;
+            background: #ffffff;
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .burger-menu .layout-section select optgroup {
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        .burger-menu .layout-section select option {
+            font-weight: 400;
+        }
+
         .burger-overlay {
             display: none;
             position: fixed;
@@ -2301,6 +2326,28 @@
             <button id="burgerBtnVisualizations" onclick="document.getElementById('btnVisualizations').click(); closeBurgerMenu();" style="background:#9b59b6;color:white;border:none;border-radius:8px;padding:0.75rem 1rem;font-size:0.92rem;font-weight:600;cursor:pointer;text-align:left;">
                 📊 Visualisations
             </button>
+        </div>
+
+        <!-- Agencement (taille d'affichage) — tout en bas du menu -->
+        <div class="drive-section layout-section">
+            <label class="drive-section-label" for="layoutSelect">🖥️ Agencement</label>
+            <select id="layoutSelect" onchange="applyLayoutPreset(this.value, true)">
+                <optgroup label="Ordinateur">
+                    <option value="ultra">Ultra-compact</option>
+                    <option value="laptop">Laptop 1366</option>
+                    <option value="desktop">Bureau standard 1920</option>
+                    <option value="wide">Bureau large 2560</option>
+                </optgroup>
+                <optgroup label="Tablette &amp; mobile">
+                    <option value="tablet">Tablette 1024</option>
+                    <option value="phoneLarge">Smartphone grand (Pro Max/Ultra)</option>
+                    <option value="phone">Smartphone standard</option>
+                    <option value="phoneSmall">Smartphone petit (SE/mini)</option>
+                </optgroup>
+                <optgroup label="Accessibilité">
+                    <option value="maxRead">Lisibilité max</option>
+                </optgroup>
+            </select>
         </div>
     </div>
 
@@ -5815,6 +5862,39 @@ function testDrive() {
             obs.observe(orig, { attributes: true, attributeFilter: ['disabled'] });
         });
     }
+
+    // ── Agencement : taille d'affichage selon l'appareil ──
+    // Chaque préréglage applique un facteur d'échelle à toute la page.
+    // « Bureau standard 1920 » et « Smartphone standard » = 1 (rendu d'origine).
+    const LAYOUT_PRESETS = {
+        ultra:      0.80,
+        laptop:     0.90,
+        desktop:    1.00,
+        wide:       1.25,
+        tablet:     1.00,
+        phoneLarge: 1.05,
+        phone:      1.00,
+        phoneSmall: 0.90,
+        maxRead:    1.30
+    };
+    const LAYOUT_KEY = 'biblioLayoutPreset';
+
+    function applyLayoutPreset(key, save) {
+        if (!(key in LAYOUT_PRESETS)) key = (window.innerWidth <= 768) ? 'phone' : 'desktop';
+        const scale = LAYOUT_PRESETS[key];
+        document.documentElement.style.zoom = (scale === 1) ? '' : String(scale);
+        const sel = document.getElementById('layoutSelect');
+        if (sel && sel.value !== key) sel.value = key;
+        if (save) {
+            try { localStorage.setItem(LAYOUT_KEY, key); } catch (e) { /* stockage indisponible */ }
+        }
+    }
+
+    (function initLayoutPreset() {
+        let saved = null;
+        try { saved = localStorage.getItem(LAYOUT_KEY); } catch (e) { /* ignoré */ }
+        applyLayoutPreset(saved, false);
+    })();
 
     // Close drawers on Escape key
     document.addEventListener('keydown', e => {

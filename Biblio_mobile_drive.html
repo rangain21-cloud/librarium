@@ -2335,6 +2335,13 @@
             </div>
 
             <div class="sidebar-section">
+                <label for="filterCase">Lieu de stockage</label>
+                <select id="filterCase">
+                    <option value="">-- Tous les lieux --</option>
+                </select>
+            </div>
+
+            <div class="sidebar-section">
                 <label for="filterSupport">Liste par support</label>
                 <select id="filterSupport">
                     <option value="">-- Tous les supports --</option>
@@ -3172,6 +3179,7 @@
         const filteredBooks = allBooks.filter(book => {
             if (excludeFilterKey !== 'subject' && currentFilters.subject && book.Sujet !== currentFilters.subject) return false;
             if (excludeFilterKey !== 'author'  && currentFilters.author  && book.Auteur !== currentFilters.author)  return false;
+            if (excludeFilterKey !== 'case'    && currentFilters.caseLoc && book.Case !== currentFilters.caseLoc) return false;
             if (excludeFilterKey !== 'support' && currentFilters.support && book.Support !== currentFilters.support) return false;
             if (excludeFilterKey !== 'year'    && currentFilters.year    && String(book.AnnéeCopyright) !== String(currentFilters.year)) return false;
             if (excludeFilterKey !== 'title'   && currentFilters.title   && !(book.Titre || '').toLowerCase().includes(currentFilters.title.toLowerCase())) return false;
@@ -3191,6 +3199,10 @@
     // Auteur — datalist filtrée selon tous les autres filtres
     const authors = getFilteredOptions('Auteur', 'author');
     populateDatalist('authorsList', authors);
+
+    // Lieu de stockage (rubrique Case) — se recalcule selon tous les autres filtres
+    const caseLocs = getFilteredOptions('Case', 'case');
+    populateSelect('filterCase', caseLocs, '-- Tous les lieux --');
 
     // Support — se recalcule selon tous les autres filtres
     const supports = getFilteredOptions('Support', 'support');
@@ -3236,7 +3248,7 @@ function populateDatalist(datalistId, options) {
 }
 
         // Écouteurs d'événements pour les filtres (version unifiée — sans doublons)
-        ['filterSubject', 'filterSupport', 'filterYear'].forEach(function(id) {
+        ['filterSubject', 'filterCase', 'filterSupport', 'filterYear'].forEach(function(id) {
             document.getElementById(id).addEventListener('change', function() {
                 updateFilters();
                 renderBooksTable();
@@ -3316,6 +3328,7 @@ function populateDatalist(datalistId, options) {
                 // Sinon, appliquer les filtres classiques du bandeau vertical
                 if (filters.subject && book.Sujet !== filters.subject) return false;
                 if (filters.author && !(book.Auteur || '').toLowerCase().includes(filters.author.toLowerCase())) return false;
+                if (filters.caseLoc && book.Case !== filters.caseLoc) return false;
                 if (filters.support && book.Support !== filters.support) return false;
                 if (filters.year && String(book.AnnéeCopyright) !== String(filters.year)) return false;
                 if (filters.title && !(book.Titre || '').toLowerCase().includes(filters.title.toLowerCase())) return false;
@@ -3380,6 +3393,7 @@ function populateDatalist(datalistId, options) {
             return {
                 subject: document.getElementById('filterSubject').value,
                 author: document.getElementById('filterAuthor').value,
+                caseLoc: document.getElementById('filterCase').value,
                 support: document.getElementById('filterSupport').value,
                 year: document.getElementById('filterYear').value,
                 title: document.getElementById('filterTitle').value.trim(),
@@ -3874,6 +3888,7 @@ function populateDatalist(datalistId, options) {
         document.getElementById('btnClearFilters').addEventListener('click', function() {
             document.getElementById('filterSubject').value = '';
             document.getElementById('filterAuthor').value = '';
+            document.getElementById('filterCase').value = '';
             document.getElementById('filterSupport').value = '';
             document.getElementById('filterYear').value = '';
             document.getElementById('filterTitle').value = '';
@@ -5729,6 +5744,7 @@ function testDrive() {
         drawerContent.innerHTML = '';
         drawerContent.appendChild(buildSelect('filterSubject', 'Liste par sujet'));
         drawerContent.appendChild(buildTextInput('filterAuthor', 'Liste par auteur', 'authorsList'));
+        drawerContent.appendChild(buildSelect('filterCase', 'Lieu de stockage'));
         drawerContent.appendChild(buildSelect('filterSupport', 'Liste par support'));
         drawerContent.appendChild(buildSelect('filterYear', 'Liste par année de parution'));
         drawerContent.appendChild(buildTextInput('filterTitle', 'Mot clé du titre', null));
